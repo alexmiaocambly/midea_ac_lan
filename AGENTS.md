@@ -93,7 +93,7 @@ The pinned Node version under `default_language_version` in `.pre-commit-config.
 ## Conventions
 
 - **Commits must follow Conventional Commits** — enforced by commitlint + commitizen on the `commit-msg` hook. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Releases are automated from these messages (see recent `chore(main): midea_ac_lan release vX.Y.Z` commits).
-- **Do not commit directly to `main`** — blocked by a pre-commit hook; branch and open a PR.
+- Commit on a topic branch to respect the pre-commit hook. Open a PR for contributions to `upstream`.
 - **Releasing** bumps `version` in `manifest.json`, which must be valid semver **without a `v` prefix** (HACS 2.0+ rejects `v`-prefixed); enforced by `.github/workflows/release.yml`.
 - **Adding a new device type**: add a `0xXX` entry to `MIDEA_DEVICES` in `midea_devices.py`, add a `doc/<TYPE>.md` (+ `_hans` Chinese variant) and a row in `README.md`'s supported-appliances table. Add UI strings to `custom_components/midea_ac_lan/translations/en.json` (and other locales) keyed by `translation_key`. Do **not** bump the `midea-lan` pin in `manifest.json` in the feature PR — the maintainer sets that in a follow-up PR after cutting the library release. The full step-by-step walkthrough is in [`doc/adding-a-new-device.md`](doc/adding-a-new-device.md) (and its `.zh-Hans.md` translation), which uses `0xD9` ([PR #1086](https://github.com/wuwentao/midea_ac_lan/pull/1086)) as its running example and `0x9B` ([PR #1096](https://github.com/wuwentao/midea_ac_lan/pull/1096)) as a second, larger example (61 entities) covering the duplicate-translation-key hazard (`check-json` fails on a duplicate key within a platform section — reuse a shared key or namespace yours, e.g. `x9b_fire_power`), distinct `translation_key`s for a coexisting read sensor + write control, and the bool-not-string requirement for switch/binary_sensor/lock states.
 - CI validation: `.github/workflows/linter.yml` (pre-commit) and `validate.yml` (HACS + hassfest).
@@ -128,3 +128,8 @@ When implementing a fix or feature, match the approach already in the codebase; 
 - **Prefer the registry-driven path.** Adding an attribute/entity is usually a row in `MIDEA_DEVICES` (`midea_devices.py`) plus translations — you normally do not touch platform files. Follow the identical `async_setup_entry` pattern the platform files already share, and the walkthrough in `doc/adding-a-new-device.md`.
 - **Avoid adding new files or new naming conventions** unless necessary. If a new file, platform, or pattern is genuinely required, say so in the PR and explain the reason and the benefit, so reviewers can weigh it against consistency.
 - **Comment the key and divergent parts.** Where logic is non-obvious, differs from sibling device entries, or encodes a protocol detail, add a short English comment and cite the referenced Lua field name / attribute. This is what later edits rely on to avoid regressions or mis-edits. Keep English and Simplified Chinese docs/translations aligned.
+
+## Pushing to the fork
+
+After verifying each local change, commit only the changes for the current task
+and push them to `origin/main`. Keep unrelated commits out of the push.
